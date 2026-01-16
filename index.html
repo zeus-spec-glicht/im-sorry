@@ -1,37 +1,114 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8" />
-  <title>I'm Sorry</title>
-  <style>
-    body {
-      background-color: #0f0f0f;
-      color: #ffffff;
-      font-family: Arial, sans-serif;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 100vh;
-      margin: 0;
-      text-align: center;
-    }
-    .box {
-      max-width: 600px;
-    }
-    h1 {
-      font-size: 3em;
-      margin-bottom: 20px;
-    }
-    p {
-      font-size: 1.2em;
-      opacity: 0.8;
-    }
-  </style>
+<meta charset="UTF-8">
+<title>I’m sorry</title>
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background:#f0f0f0;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+}
+.box{
+  background:white;
+  width:95%;
+  max-width:700px;
+  padding:25px;
+  border-radius:12px;
+}
+textarea{
+  width:100%;
+  min-height:180px;
+  font-size:16px;
+}
+button{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+}
+.response{
+  margin-top:20px;
+  white-space:pre-line;
+  line-height:1.7;
+  font-style:italic;
+}
+.loading{
+  margin-top:15px;
+  opacity:0.6;
+}
+</style>
 </head>
 <body>
-  <div class="box">
-    <h1>I'm sorry.</h1>
-    <p>Bazen hiçbir şey açıklanamaz.</p>
-  </div>
+
+<div class="box">
+  <h2>Seni dinliyorum.</h2>
+  <p>Burada savunma yok. Bahane yok. Sadece dürüstlük.</p>
+
+  <textarea id="msg" placeholder="İçinden geçen her şeyi yaz…"></textarea>
+  <button onclick="reply()">Gönder</button>
+
+  <div class="loading" id="loading"></div>
+  <div class="response" id="res"></div>
+</div>
+
+<script>
+const responses = [
+`Bunu en başta net söylemem gerekiyor.
+Bu yaşananların büyük kısmı onun hatasıydı.
+Seni yeterince önemsemedi.
+Seni dinlemek yerine kaçmayı seçti.
+
+Bunun sende nasıl bir his bıraktığını hafife aldı.
+Ve evet, bu can yakan bir şey.`,
+
+`Burada haklı olan sensin.
+Çünkü sevilen biri, kendini yalnız hissetmemeli.
+Ama sen hissettin.
+Defalarca.
+
+O anlarda yanında olması gerekirken,
+o başka şeylerle meşguldü.`,
+
+`İnsan sevildiğini sorgulamaya başladığında,
+zaten bir şeyler çoktan kırılmış demektir.
+Bu kırık da bir anda oluşmaz.
+Zamanla, sessiz sessiz büyür.`
+];
+
+const endings = [
+"Seni seviyor. Bunu geç fark etti ama hisleri hiç yalan değildi.",
+"Seni kaybetme ihtimali, ona seni ne kadar sevdiğini çok acı bir şekilde öğretti.",
+"Yanlış yaptı ama seni sevmediği için değil, nasıl seveceğini beceremediği için."
+];
+
+function reply(){
+  const text = document.getElementById("msg").value;
+  const res = document.getElementById("res");
+  const loading = document.getElementById("loading");
+
+  res.innerText = "";
+  loading.innerText = "Düşünüyorum…";
+
+  const main = responses[Math.floor(Math.random()*responses.length)];
+  const end = endings[Math.floor(Math.random()*endings.length)];
+
+  let extra = "";
+  if(text.length > 40){
+    extra += "\n\nBu kadar uzun yazman, içinde çok şey biriktiğini gösteriyor.";
+  }
+  if(text.toLowerCase().includes("güven") || text.toLowerCase().includes("kır")){
+    extra += "\nGüven kolay kırılır ama onarması zaman ister.";
+  }
+
+  setTimeout(() => {
+    loading.innerText = "";
+    res.innerText = main + extra + "\n\n" + end;
+  }, 2500);
+}
+</script>
+
 </body>
 </html>
