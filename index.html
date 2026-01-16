@@ -21,23 +21,37 @@ body{
 }
 textarea{
   width:100%;
-  min-height:180px;
+  min-height:140px;
   font-size:16px;
+}
+textarea:disabled{
+  background:#eee;
 }
 button{
   width:100%;
   padding:12px;
   margin-top:10px;
 }
-.response{
+.chat{
   margin-top:20px;
-  white-space:pre-line;
-  line-height:1.7;
+}
+.user{
+  background:#e0e0e0;
+  padding:12px;
+  border-radius:10px;
+  margin-bottom:10px;
+}
+.ai{
+  background:#f9f9f9;
+  padding:12px;
+  border-radius:10px;
   font-style:italic;
+  white-space:pre-line;
+  margin-bottom:10px;
 }
 .loading{
-  margin-top:15px;
   opacity:0.6;
+  margin-bottom:10px;
 }
 </style>
 </head>
@@ -45,52 +59,61 @@ button{
 
 <div class="box">
   <h2>Seni dinliyorum.</h2>
-  <p>Burada savunma yok. Bahane yok. Sadece dürüstlük.</p>
+  <p>Burada savunma yok. Bahane yok.</p>
 
   <textarea id="msg" placeholder="İçinden geçen her şeyi yaz…"></textarea>
   <button onclick="reply()">Gönder</button>
 
-  <div class="loading" id="loading"></div>
-  <div class="response" id="res"></div>
+  <div class="chat" id="chat"></div>
 </div>
 
 <script>
 const responses = [
-`Bunu en başta net söylemem gerekiyor.
+`Bunu açık söylemem gerekiyor.
 Bu yaşananların büyük kısmı onun hatasıydı.
-Seni yeterince önemsemedi.
-Seni dinlemek yerine kaçmayı seçti.
+Seni dinlemedi.
+Öncelik gibi hissettirmedi.
 
-Bunun sende nasıl bir his bıraktığını hafife aldı.
-Ve evet, bu can yakan bir şey.`,
+Bunun sende bıraktığı kırgınlık çok anlaşılır.`,
 
-`Burada haklı olan sensin.
-Çünkü sevilen biri, kendini yalnız hissetmemeli.
+`Haklısın.
+Çünkü sevilen biri kendini yalnız hissetmemeli.
 Ama sen hissettin.
-Defalarca.
+Defalarca.`,
 
-O anlarda yanında olması gerekirken,
-o başka şeylerle meşguldü.`,
-
-`İnsan sevildiğini sorgulamaya başladığında,
-zaten bir şeyler çoktan kırılmış demektir.
-Bu kırık da bir anda oluşmaz.
-Zamanla, sessiz sessiz büyür.`
+`Bir insan sevildiğini sorgulamaya başladıysa,
+orada zaten bir şeyler çoktan kırılmıştır.
+Bu da bir anda olmaz.`
 ];
 
 const endings = [
-"Seni seviyor. Bunu geç fark etti ama hisleri hiç yalan değildi.",
-"Seni kaybetme ihtimali, ona seni ne kadar sevdiğini çok acı bir şekilde öğretti.",
-"Yanlış yaptı ama seni sevmediği için değil, nasıl seveceğini beceremediği için."
+"Seni seviyor. Bunu geç fark etti ama hisleri sahte değildi.",
+"Seni kaybetme ihtimali, ona seni ne kadar sevdiğini öğretti.",
+"Yanlış yaptı ama seni sevmediği için değil."
 ];
 
 function reply(){
-  const text = document.getElementById("msg").value;
-  const res = document.getElementById("res");
-  const loading = document.getElementById("loading");
+  const input = document.getElementById("msg");
+  const text = input.value.trim();
+  if(!text) return;
 
-  res.innerText = "";
-  loading.innerText = "Düşünüyorum…";
+  const chat = document.getElementById("chat");
+
+  // Yazma alanını KİLİTLE ve TEMİZLE
+  input.value = "";
+  input.disabled = true;
+
+  // Kullanıcı mesajı balon olarak
+  const userDiv = document.createElement("div");
+  userDiv.className = "user";
+  userDiv.innerText = text;
+  chat.appendChild(userDiv);
+
+  // Loading
+  const load = document.createElement("div");
+  load.className = "loading";
+  load.innerText = "Düşünüyorum…";
+  chat.appendChild(load);
 
   const main = responses[Math.floor(Math.random()*responses.length)];
   const end = endings[Math.floor(Math.random()*endings.length)];
@@ -100,13 +123,22 @@ function reply(){
     extra += "\n\nBu kadar uzun yazman, içinde çok şey biriktiğini gösteriyor.";
   }
   if(text.toLowerCase().includes("güven") || text.toLowerCase().includes("kır")){
-    extra += "\nGüven kolay kırılır ama onarması zaman ister.";
+    extra += "\nGüven kırıldığında, insan her şeyi sorgular.";
   }
 
-  setTimeout(() => {
-    loading.innerText = "";
-    res.innerText = main + extra + "\n\n" + end;
-  }, 2500);
+  setTimeout(()=>{
+    load.remove();
+    const aiDiv = document.createElement("div");
+    aiDiv.className = "ai";
+    aiDiv.innerText = main + extra + "\n\n" + end;
+    chat.appendChild(aiDiv);
+
+    // Yazma alanını TEKRAR AÇ
+    input.disabled = false;
+    input.focus();
+
+    chat.scrollTop = chat.scrollHeight;
+  }, 2200);
 }
 </script>
 
